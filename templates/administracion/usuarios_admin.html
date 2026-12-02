@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de usuarios — Rincones Chilenos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'lugares/css/lugares.css' %}?v=20261202-5" />
+  <link rel="stylesheet" href="{% static 'usuarios/css/usuarios.css' %}?v=20261202-3" />
+  <link rel="stylesheet" href="{% static 'administracion/css/administracion.css' %}?v=20261202-3" />
+</head>
+<body class="auth-page" data-page="admin-usuarios">
+  <header class="auth-topbar admin-topbar">
+    <span class="brand-title">Rincones Chilenos · Admin</span>
+    <div class="admin-topbar-links">
+      <a href="/administracion/">Volver al panel</a>
+      <a href="/">Ver mapa</a>
+      <button id="logoutBtn" class="btn btn-outline">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="admin-usuarios-page">
+    <section class="admin-usuarios-encabezado">
+      <h1>Gestión de usuarios</h1>
+      <p class="panel-hint">
+        Busca por RUT, nombre de usuario, nombre real o Gmail. Desde aquí puedes modificar,
+        eliminar o banear a cualquier usuario.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="admin-usuarios-toolbar">
+        <input type="text" id="usuariosSearch" placeholder="Buscar por RUT, usuario, nombre real o Gmail..." autocomplete="off" />
+        <span id="usuariosCount" class="lugar-meta">—</span>
+      </div>
+      <p id="usuariosError" class="error-text"></p>
+      <div id="usuariosList" class="usuarios-list">
+        <p class="lugar-meta">Cargando usuarios...</p>
+      </div>
+    </section>
+  </main>
+
+  {% include "administracion/baneo_modal.html" %}
+
+  <div id="usuarioModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="usuarioModalTitulo">
+    <div class="modal-content card">
+      <div class="modal-header">
+        <h3 id="usuarioModalTitulo">Modificar usuario</h3>
+        <button id="closeUsuarioModalBtn" class="icon-btn" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="usuarioForm">
+        <input type="hidden" id="usuarioId" value="" />
+        <div class="form-group">
+          <label for="usuarioUsername">Nombre de usuario</label>
+          <input type="text" id="usuarioUsername" required />
+        </div>
+        <div class="form-group">
+          <label for="usuarioEmail">Correo electrónico (Gmail)</label>
+          <input type="email" id="usuarioEmail" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="usuarioFirstName">Nombre real</label>
+            <input type="text" id="usuarioFirstName" required />
+          </div>
+          <div class="form-group">
+            <label for="usuarioLastName">Apellido</label>
+            <input type="text" id="usuarioLastName" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="usuarioRut">RUT</label>
+          <input type="text" id="usuarioRut" maxlength="12" placeholder="Ej. 12.345.678-9" />
+        </div>
+        <p id="usuarioError" class="error-text"></p>
+        <div class="baneo-acciones">
+          <button type="button" id="usuarioCancelBtn" class="btn btn-outline">Cancelar</button>
+          <button type="submit" id="usuarioSubmitBtn" class="btn btn-primary">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="{% static 'usuarios/js/usuarios.js' %}?v=20261202-3"></script>
+  <script src="{% static 'administracion/js/administracion.js' %}?v=20261202-3"></script>
+  <script src="{% static 'administracion/js/admin_usuarios.js' %}?v=20261202-1"></script>
+</body>
+</html>

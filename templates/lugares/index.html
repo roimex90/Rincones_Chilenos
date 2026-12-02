@@ -1,0 +1,268 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rincones Chilenos — Mejores Lugares para Comer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="{% static 'lugares/css/lugares.css' %}?v=20261202-4" />
+  <link rel="stylesheet" href="{% static 'usuarios/css/usuarios.css' %}?v=20261202-2" />
+  <link rel="stylesheet" href="{% static 'administracion/css/administracion.css' %}?v=20261202-2" />
+</head>
+<body>
+  <aside id="sidebar" class="sidebar" aria-hidden="true">
+    <div class="sidebar-header">
+      <h2>Rincones Chilenos</h2>
+      <button id="closeSidebarBtn" class="icon-btn" aria-label="Cerrar menú">✕</button>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#info-section" class="sidebar-link">Mi información</a>
+      <a href="#mapa-section" class="sidebar-link">Mapa de la zona</a>
+      <a href="#detalle-section" class="sidebar-link">Detalle del lugar</a>
+      <a href="#lista-section" class="sidebar-link">Lista de lugares</a>
+      <a href="/api/lugares/" target="_blank" class="sidebar-link">API Navegable (DRF)</a>
+      <button id="openAddLugarBtn" class="sidebar-btn">+ Agregar nuevo lugar</button>
+      <a id="adminPanelLink" href="/administracion/" class="sidebar-link hidden" data-admin-only>Panel de administración</a>
+      <a id="adminUsuariosLink" href="/administracion/usuarios/" class="sidebar-link hidden" data-admin-only>Gestión de usuarios</a>
+    </nav>
+    <div id="sidebarUserStatus" class="sidebar-footer">Sesión: Invitado</div>
+  </aside>
+  <div id="backdrop" class="backdrop hidden"></div>
+
+  <header class="navbar">
+    <div class="navbar-left">
+      <button id="openSidebarBtn" class="menu-btn" aria-label="Abrir barra lateral">☰</button>
+    </div>
+    <div class="navbar-center">
+      <span class="brand-title">Rincones Chilenos</span>
+    </div>
+    <div class="navbar-right" id="authActions">
+      <a id="openLoginBtn" class="btn btn-outline" href="/ingresar/">Iniciar sesión</a>
+      <a id="openRegisterBtn" class="btn btn-primary" href="/registrarse/">Registro</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="info-section" class="card info-banner">
+      <div id="infoInvitado">
+        <h1>Los mejores lugares para comer en Chile</h1>
+        <p>
+          Explora restaurantes y cafeterías de Chile en <strong>Rincones Chilenos</strong>.
+          Busca por región o comuna, mueve el mapa para ver los lugares del área visible, haz clic en un pin
+          y descubre reseñas de la comunidad y la popularidad de cada lugar.
+        </p>
+      </div>
+      <div id="infoUsuario" class="hidden">
+        <div class="info-usuario-encabezado">
+          <div>
+            <p class="info-usuario-etiqueta">Mi información</p>
+            <h1 id="infoUsuarioNombre">Hola</h1>
+          </div>
+          <div class="info-usuario-rut">
+            <span>RUT</span>
+            <strong id="infoUsuarioRut">—</strong>
+          </div>
+        </div>
+        <div class="info-usuario-grid">
+          <div class="info-usuario-bloque">
+            <div class="info-usuario-stat">
+              <span>Lugares visitados</span>
+              <strong id="infoUsuarioVisitadosCount">0</strong>
+            </div>
+            <div id="infoUsuarioVisitadosLista" class="info-chips"></div>
+          </div>
+          <div class="info-usuario-bloque">
+            <div class="info-usuario-stat">
+              <span>Lugares favoritos</span>
+              <strong id="infoUsuarioFavoritosCount">0</strong>
+            </div>
+            <div id="infoUsuarioFavoritosLista" class="info-chips"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-two-cols">
+      <div id="mapa-section" class="card map-panel">
+        <div class="panel-header">
+          <h2>Mapa de la zona</h2>
+          <p class="panel-hint" id="mapHint">Mueve o haz zoom en el mapa para ver los lugares del área visible.</p>
+          <div class="map-search-row">
+            <select id="categoriaMapSelect">
+              <option value="todos">Restaurantes y cafeterías</option>
+              <option value="catering.restaurant">Restaurantes</option>
+              <option value="catering.cafe">Cafeterías</option>
+            </select>
+            <input type="text" id="regionFilter" list="regionSugerencias" placeholder="Región (opcional)" autocomplete="off" />
+            <datalist id="regionSugerencias"></datalist>
+            <input type="hidden" id="regionPlaceId" />
+            <input type="text" id="comunaFilter" list="comunaSugerencias" placeholder="Comuna (opcional)" autocomplete="off" />
+            <datalist id="comunaSugerencias"></datalist>
+            <input type="hidden" id="comunaPlaceId" />
+            <input type="text" id="mapSearchInput" placeholder="Nombre o tipo de comida (opcional)..." />
+            <button id="mapSearchBtn" class="btn btn-primary">Buscar</button>
+          </div>
+        </div>
+        <div id="map" class="map-canvas"></div>
+      </div>
+
+      <div id="detalle-section" class="card detalle-panel">
+        <div class="panel-header">
+          <h2>Detalle del lugar</h2>
+          <p class="panel-hint" id="detalleHint">Selecciona un lugar en el mapa o en la lista para ver más información.</p>
+        </div>
+        <div id="detalleVacio" class="empty-state">
+          <p>Aún no has seleccionado ningún lugar.</p>
+          <p class="lugar-meta">Busca en el mapa o en la lista y selecciona un lugar.</p>
+        </div>
+        <div id="detalleContenido" class="hidden">
+          <div class="detalle-titulo">
+            <h3 id="detalleNombre"></h3>
+            <p id="detalleUbicacion" class="lugar-meta"></p>
+            <p id="detalleCategoria" class="lugar-meta"></p>
+          </div>
+          <div class="detalle-estado-acciones hidden" id="detalleEstadoAcciones">
+            <button type="button" id="detalleFavoritoBtn" class="btn btn-outline estado-btn" data-estado="favorito" aria-pressed="false">☆ Favorito</button>
+            <button type="button" id="detalleVisitadoBtn" class="btn btn-outline estado-btn" data-estado="visitado" aria-pressed="false">✓ Visitado</button>
+          </div>
+          <div class="popularidad-box">
+            <div id="detalleEstrellas" class="popularidad-estrellas" aria-label="Calificación"></div>
+            <div class="popularidad-datos">
+              <strong id="detallePromedio"></strong>
+              <span id="detalleCantidad" class="lugar-meta"></span>
+            </div>
+          </div>
+          <div class="detalle-bloque">
+            <h4>Reseñas de la comunidad</h4>
+            <div id="resenasList" class="resenas-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lista-section" class="lista-layout">
+      <div class="card list-panel">
+        <div class="panel-header">
+          <h2>Lista de lugares</h2>
+          <p class="panel-hint">Solo aparecen los lugares cuya descripción has abierto.</p>
+          <div class="filters-grid">
+            <input type="text" id="searchInput" placeholder="Buscar entre los lugares vistos..." />
+          </div>
+        </div>
+        <ul id="lugaresList" class="lugares-list">
+          <li class="empty-state">Aún no has visto ningún lugar.</li>
+        </ul>
+      </div>
+
+      <div id="calificacion-section" class="card calificacion-panel">
+        <div class="panel-header">
+          <h2>Calificar lugar</h2>
+          <p id="calificacionHint" class="panel-hint">Selecciona un lugar para dejar tu opinión.</p>
+        </div>
+        <div id="calificacionVacio" class="empty-state">
+          <p>Aún no has seleccionado ningún lugar.</p>
+          <p class="lugar-meta">Haz clic en un pin o en un lugar de la lista.</p>
+        </div>
+        <div id="calificacionContenido" class="hidden">
+          <p id="calificacionLugar" class="lugar-meta"></p>
+          <form id="resenaForm" class="resena-form hidden">
+            <div class="form-group">
+              <span id="resenaCalificacionLabel" class="form-label">Tu calificación</span>
+              <div id="resenaCalificacion" class="estrellas-input" role="radiogroup" aria-labelledby="resenaCalificacionLabel" data-valor="0">
+                <div class="estrella" data-estrella="1">
+                  <button type="button" class="estrella-mitad" role="radio" aria-checked="false" data-valor="0.5" aria-label="Media estrella"></button>
+                  <button type="button" class="estrella-mitad" role="radio" aria-checked="false" data-valor="1" aria-label="1 estrella"></button>
+                  <span class="estrella-base" aria-hidden="true">★</span>
+                  <span class="estrella-relleno" aria-hidden="true">★</span>
+                </div>
+                <div class="estrella" data-estrella="2">
+                  <button type="button" class="estrella-mitad" role="radio" aria-checked="false" data-valor="1.5" aria-label="1 estrella y media"></button>
+                  <button type="button" class="estrella-mitad" role="radio" aria-checked="false" data-valor="2" aria-label="2 estrellas"></button>
+                  <span class="estrella-base" aria-hidden="true">★</span>
+                  <span class="estrella-relleno" aria-hidden="true">★</span>
+                </div>
+                <div class="estrella" data-estrella="3">
+                  <button type="button" class="estrella-mitad" role="radio" aria-checked="false" data-valor="2.5" aria-label="2 estrellas y media"></button>
+                  <button type="button" class="estrella-mitad" role="radio" aria-checked="false" data-valor="3" aria-label="3 estrellas"></button>
+                  <span class="estrella-base" aria-hidden="true">★</span>
+                  <span class="estrella-relleno" aria-hidden="true">★</span>
+                </div>
+                <div class="estrella" data-estrella="4">
+                  <button type="button" class="estrella-mitad" role="radio" aria-checked="false" data-valor="3.5" aria-label="3 estrellas y media"></button>
+                  <button type="button" class="estrella-mitad" role="radio" aria-checked="false" data-valor="4" aria-label="4 estrellas"></button>
+                  <span class="estrella-base" aria-hidden="true">★</span>
+                  <span class="estrella-relleno" aria-hidden="true">★</span>
+                </div>
+                <div class="estrella" data-estrella="5">
+                  <button type="button" class="estrella-mitad" role="radio" aria-checked="false" data-valor="4.5" aria-label="4 estrellas y media"></button>
+                  <button type="button" class="estrella-mitad" role="radio" aria-checked="false" data-valor="5" aria-label="5 estrellas"></button>
+                  <span class="estrella-base" aria-hidden="true">★</span>
+                  <span class="estrella-relleno" aria-hidden="true">★</span>
+                </div>
+              </div>
+              <input type="hidden" id="resenaCalificacionValor" value="0" />
+              <span id="resenaCalificacionTexto" class="panel-hint" aria-live="polite">0,0 / 5</span>
+            </div>
+            <div class="form-group resena-comentario-grupo">
+              <label for="resenaComentario">Tu comentario</label>
+              <textarea id="resenaComentario" rows="2" maxlength="1000" required placeholder="Cuéntanos tu experiencia..."></textarea>
+            </div>
+            <p id="resenaError" class="error-text"></p>
+            <button type="submit" class="btn btn-primary full-width">Publicar reseña</button>
+          </form>
+          <p id="resenaLoginHint" class="panel-hint">Inicia sesión para dejar tu reseña.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="lugarModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content card">
+      <div class="modal-header">
+        <h3>Agregar nuevo lugar para comer</h3>
+        <button id="closeLugarModalBtn" class="icon-btn">✕</button>
+      </div>
+      <form id="lugarForm">
+        <div class="form-group">
+          <label for="lugarNombre">Nombre del restaurante</label>
+          <input type="text" id="lugarNombre" required />
+        </div>
+        <div class="form-group">
+          <label for="lugarDireccion">Dirección</label>
+          <input type="text" id="lugarDireccion" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="lugarComuna">Comuna</label>
+            <input type="text" id="lugarComuna" required />
+          </div>
+          <div class="form-group">
+            <label for="lugarRegion">Región</label>
+            <input type="text" id="lugarRegion" value="Región Metropolitana" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="lugarCocina">Tipo de cocina</label>
+            <input type="text" id="lugarCocina" value="Chilena" />
+          </div>
+          <div class="form-group">
+            <label for="lugarCalificacion">Calificación (1.0 - 5.0)</label>
+            <input type="number" id="lugarCalificacion" step="0.1" min="1" max="5" value="4.5" />
+          </div>
+        </div>
+        <p id="lugarError" class="error-text"></p>
+        <button type="submit" class="btn btn-primary full-width">Guardar lugar</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{% static 'usuarios/js/usuarios.js' %}?v=20261202-3"></script>
+  <script src="{% static 'lugares/js/lugares.js' %}?v=20261202-4"></script>
+</body>
+</html>

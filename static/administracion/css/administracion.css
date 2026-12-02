@@ -1,0 +1,260 @@
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.admin-stats div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--muted-border);
+  border-radius: 12px;
+  padding: 0.9rem;
+  background: var(--soft);
+}
+
+.admin-stats strong {
+  font-size: 1.4rem;
+}
+
+.admin-stats span {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+#adminResumen h4 {
+  margin: 1rem 0 0.5rem;
+}
+
+.admin-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.admin-list li {
+  border: 1px solid var(--muted-border);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  background: var(--soft);
+  font-size: 0.9rem;
+}
+
+.admin-banner {
+  background: linear-gradient(120deg, #fffdf8 0%, #f7e7d0 100%);
+  border-left: 5px solid #a73a2e;
+}
+
+.admin-banner h1 {
+  font-size: 1.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.admin-banner p {
+  color: var(--muted);
+  max-width: 80ch;
+}
+
+.admin-moderacion-hint {
+  margin-bottom: 0.75rem;
+}
+
+.admin-lista-layout {
+  grid-template-columns: 1fr;
+}
+
+.resena-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--muted-border);
+}
+
+.resena-acciones .btn {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.78rem;
+}
+
+.baneo-card {
+  max-width: 480px;
+}
+
+.baneo-intro {
+  color: var(--muted);
+  font-size: 0.94rem;
+  margin-bottom: 1rem;
+}
+
+.baneo-intro strong {
+  color: var(--text);
+}
+
+.baneo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.admin-topbar-links {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.admin-topbar-links a {
+  color: var(--accent-hover);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.admin-usuarios-page {
+  width: 100%;
+  max-width: 1080px;
+  margin: clamp(1.5rem, 4vh, 2.5rem) auto;
+  padding: 0 var(--page-gutter);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.admin-usuarios-encabezado h1 {
+  font-size: 2rem;
+  margin-bottom: 0.35rem;
+}
+
+.admin-usuarios-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.admin-usuarios-toolbar input {
+  flex: 1 1 auto;
+}
+
+.admin-usuarios-toolbar .lugar-meta {
+  white-space: nowrap;
+}
+
+.usuarios-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.usuario-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border: 1px solid var(--muted-border);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  background: var(--soft);
+}
+
+.usuario-info {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.usuario-cabecera {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.usuario-cabecera h3 {
+  font-size: 1.05rem;
+}
+
+.usuario-username {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.usuario-datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.usuario-datos strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.usuario-motivo {
+  margin-top: 0.35rem;
+  font-size: 0.84rem;
+  color: #a73a2e;
+}
+
+.usuario-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  justify-content: flex-end;
+}
+
+.usuario-acciones .btn {
+  padding: 0.45rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.badge-activo {
+  background: #e3f1e6;
+  color: #2f7d45;
+}
+
+.badge-baneado {
+  background: #f7dcd8;
+  color: #a73a2e;
+}
+
+.badge-staff {
+  background: var(--caramel-soft);
+  color: var(--accent-hover);
+}
+
+@media (max-width: 720px) {
+  .admin-usuarios-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .usuario-card {
+    align-items: stretch;
+  }
+
+  .usuario-acciones {
+    justify-content: flex-start;
+  }
+}
+

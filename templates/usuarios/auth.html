@@ -1,0 +1,74 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% if modo == "register" %}Registro{% else %}Iniciar sesión{% endif %} — Rincones Chilenos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'lugares/css/lugares.css' %}?v=20261202-2" />
+  <link rel="stylesheet" href="{% static 'usuarios/css/usuarios.css' %}?v=20261202-2" />
+</head>
+<body class="auth-page" data-page="auth" data-auth-mode="{{ modo }}">
+  <header class="auth-topbar">
+    <span class="brand-title">Rincones Chilenos</span>
+    <a href="/">Volver al mapa</a>
+  </header>
+  <main class="auth-shell">
+    <section class="card auth-card">
+      <h1 id="authTitulo">{% if modo == "register" %}Crear cuenta{% else %}Iniciar sesión{% endif %}</h1>
+      <p class="panel-hint">
+        {% if modo == "register" %}Crea tu cuenta para calificar y guardar tus lugares favoritos.{% else %}Entra con tu usuario o correo registrado.{% endif %}
+      </p>
+      <form id="authForm">
+        <div class="form-group">
+          <label for="authUsername" id="authUsernameLabel">{% if modo == "register" %}Nombre de usuario{% else %}Usuario o correo{% endif %}</label>
+          <input type="text" id="authUsername" required autocomplete="username" />
+        </div>
+        <div class="form-group {% if modo != "register" %}hidden{% endif %}">
+          <label for="authRut">RUT (opcional)</label>
+          <input type="text" id="authRut" maxlength="12" autocomplete="off" placeholder="Ej. 12.345.678-9" />
+        </div>
+        <div class="form-group {% if modo != "register" %}hidden{% endif %}">
+          <label for="authEmail">Correo electrónico (Gmail)</label>
+          <input type="email" id="authEmail" autocomplete="email" />
+        </div>
+        <div class="form-row {% if modo != "register" %}hidden{% endif %}" id="authNombreRow">
+          <div class="form-group">
+            <label for="authFirstName">Nombre real</label>
+            <input type="text" id="authFirstName" autocomplete="given-name" />
+          </div>
+          <div class="form-group">
+            <label for="authLastName">Apellido</label>
+            <input type="text" id="authLastName" autocomplete="family-name" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="authPassword">Contraseña</label>
+          <input type="password" id="authPassword" required autocomplete="{% if modo == "register" %}new-password{% else %}current-password{% endif %}" />
+        </div>
+        <div class="form-group {% if modo != "register" %}hidden{% endif %}" id="authStrengthGroup">
+          <div class="password-strength"><div id="passwordStrengthBar" class="password-strength-bar"></div></div>
+          <p id="passwordStrengthText" class="password-strength-text"></p>
+        </div>
+        <div class="form-group {% if modo != "register" %}hidden{% endif %}">
+          <label for="authPasswordConfirmation">Verificar contraseña</label>
+          <input type="password" id="authPasswordConfirmation" autocomplete="new-password" />
+        </div>
+        <p id="authError" class="error-text"></p>
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary full-width">{% if modo == "register" %}Registrarse{% else %}Entrar{% endif %}</button>
+      </form>
+      <p class="auth-alterno">
+        {% if modo == "register" %}
+          ¿Ya tienes cuenta? <a data-auth-alterno="/ingresar/" href="/ingresar/">Inicia sesión</a>
+        {% else %}
+          ¿No tienes cuenta? <a data-auth-alterno="/registrarse/" href="/registrarse/">Regístrate</a>
+        {% endif %}
+      </p>
+    </section>
+  </main>
+  <script src="{% static 'usuarios/js/usuarios.js' %}?v=20261202-2"></script>
+</body>
+</html>

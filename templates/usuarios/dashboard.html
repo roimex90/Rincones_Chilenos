@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi cuenta — Rincones Chilenos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'lugares/css/lugares.css' %}?v=20261202-2" />
+  <link rel="stylesheet" href="{% static 'usuarios/css/usuarios.css' %}?v=20261202-2" />
+</head>
+<body class="auth-page" data-page="dashboard">
+  <header class="auth-topbar">
+    <span class="brand-title">Rincones Chilenos</span>
+    <a href="/">Volver al mapa</a>
+  </header>
+  <main class="dashboard">
+    <section class="dashboard-encabezado">
+      <h1 id="dashboardNombre">Mi cuenta</h1>
+      <p class="panel-hint">Bienvenido a tu espacio en Rincones Chilenos.</p>
+    </section>
+    <section class="card">
+      <div class="panel-header">
+        <h2>Tus datos</h2>
+      </div>
+      <div class="dashboard-datos">
+        <div><span>Usuario</span><strong id="dashboardUsuario">—</strong></div>
+        <div><span>Correo</span><strong id="dashboardEmail">—</strong></div>
+        <div><span>RUT</span><strong id="dashboardRut">—</strong></div>
+        <div><span>Lugares visitados</span><strong id="dashboardVisitados">0</strong></div>
+        <div><span>Lugares favoritos</span><strong id="dashboardFavoritos">0</strong></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="panel-header">
+        <h2>Accesos rápidos</h2>
+      </div>
+      <div id="dashboardAdmin" class="dashboard-acciones hidden">
+        <a class="btn btn-outline" href="/administracion/">Panel de administración</a>
+        <a class="btn btn-outline" href="/administracion/usuarios/">Gestión de usuarios</a>
+      </div>
+      <div class="dashboard-acciones">
+        <a class="btn btn-primary" href="/#mapa-section">Explorar mapa</a>
+        <a class="btn btn-outline" href="/#lista-section">Calificar un lugar</a>
+        <button id="logoutBtn" class="btn btn-outline">Cerrar sesión</button>
+      </div>
+    </section>
+  </main>
+  <script src="{% static 'usuarios/js/usuarios.js' %}?v=20261202-2"></script>
+</body>
+</html>
