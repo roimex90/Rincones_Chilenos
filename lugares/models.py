@@ -12,7 +12,7 @@ class LugarComida(models.Model):
     comuna = models.CharField(max_length=100)
     region = models.CharField(max_length=100)
     tipo_cocina = models.CharField(max_length=100, default="Chilena")
-    place_id = models.CharField(max_length=64, null=True, blank=True, unique=True)
+    place_id = models.CharField(max_length=255, null=True, blank=True, unique=True)
     tipo = models.CharField(
         max_length=20,
         choices=[("restaurante", "Restaurante"), ("cafeteria", "Cafetería")],
