@@ -155,6 +155,80 @@ class UsuarioAdminTests(APITestCase):
 
         self.assertEqual(login.status_code, 401)
 
+    def test_staff_banea_y_elimina_solo_la_resena_indicada(self):
+        lugar = LugarComida.objects.create(
+            nombre="Lugar de prueba",
+            direccion="Calle 1",
+            comuna="Santiago",
+            region="Región Metropolitana",
+            latitud=Decimal("-33.448900"),
+            longitud=Decimal("-70.669300"),
+            creado_por=self.usuario,
+        )
+        resena_maliciosa = Resena.objects.create(
+            lugar=lugar,
+            autor=self.usuario,
+            calificacion=Decimal("1.0"),
+            comentario="Comentario ofensivo",
+        )
+        otra_resena = Resena.objects.create(
+            lugar=lugar,
+            autor=self.usuario,
+            calificacion=Decimal("4.0"),
+            comentario="Comentario normal",
+        )
+        self.client.force_authenticate(user=self.staff)
+
+        respuesta = self.client.post(
+            reverse("admin-usuarios-banear", args=[self.usuario.id]),
+            {
+                "motivo": "Comentarios ofensivos",
+                "dias": 5,
+                "resena_id": resena_maliciosa.id,
+            },
+            format="json",
+        )
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTrue(respuesta.data["esta_baneado"])
+        self.assertFalse(Resena.objects.filter(pk=resena_maliciosa.id).exists())
+        self.assertTrue(Resena.objects.filter(pk=otra_resena.id).exists())
+
+    def test_staff_no_elimina_resena_de_otro_autor_al_banear(self):
+        otro = User.objects.create_user(
+            username="otro",
+            password="Rincon2026!Seguro",
+        )
+        lugar = LugarComida.objects.create(
+            nombre="Lugar de prueba",
+            direccion="Calle 1",
+            comuna="Santiago",
+            region="Región Metropolitana",
+            latitud=Decimal("-33.448900"),
+            longitud=Decimal("-70.669300"),
+            creado_por=otro,
+        )
+        resena_ajena = Resena.objects.create(
+            lugar=lugar,
+            autor=otro,
+            calificacion=Decimal("1.0"),
+            comentario="Comentario de otro autor",
+        )
+        self.client.force_authenticate(user=self.staff)
+
+        respuesta = self.client.post(
+            reverse("admin-usuarios-banear", args=[self.usuario.id]),
+            {
+                "motivo": "Comentarios ofensivos",
+                "dias": 5,
+                "resena_id": resena_ajena.id,
+            },
+            format="json",
+        )
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTrue(Resena.objects.filter(pk=resena_ajena.id).exists())
+
     def test_staff_elimina_resena(self):
         lugar = LugarComida.objects.create(
             nombre="Lugar de prueba",

@@ -68,16 +68,18 @@
     if (typeof callback === "function") callbacksBaneo.push(callback);
   }
 
-  function abrirBaneo(usuarioId, username) {
+  function abrirBaneo(usuarioId, username, resenaId = "") {
     const modal = document.getElementById("baneoModal");
     if (!modal) return;
     const idInput = document.getElementById("baneoUsuarioId");
+    const resenaInput = document.getElementById("baneoResenaId");
     const nombre = document.getElementById("baneoUsuario");
     const motivo = document.getElementById("baneoMotivo");
     const dias = document.getElementById("baneoDias");
     const error = document.getElementById("baneoError");
     const boton = document.getElementById("baneoSubmitBtn");
     if (idInput) idInput.value = String(usuarioId || "");
+    if (resenaInput) resenaInput.value = String(resenaId || "");
     if (nombre) nombre.textContent = username || "usuario";
     if (motivo) motivo.value = "";
     if (dias) dias.value = "7";
@@ -90,16 +92,20 @@
   function cerrarBaneo() {
     const modal = document.getElementById("baneoModal");
     if (modal) modal.classList.add("hidden");
+    const resenaInput = document.getElementById("baneoResenaId");
+    if (resenaInput) resenaInput.value = "";
   }
 
   async function enviarBaneo(evento) {
     evento.preventDefault();
     const idInput = document.getElementById("baneoUsuarioId");
+    const resenaInput = document.getElementById("baneoResenaId");
     const motivoInput = document.getElementById("baneoMotivo");
     const diasInput = document.getElementById("baneoDias");
     const error = document.getElementById("baneoError");
     const boton = document.getElementById("baneoSubmitBtn");
     const usuarioId = idInput ? idInput.value : "";
+    const resenaId = resenaInput ? resenaInput.value : "";
     const motivo = motivoInput ? motivoInput.value.trim() : "";
     const dias = diasInput ? Number(diasInput.value) : 0;
 
@@ -118,7 +124,7 @@
       const res = await apiFetch(`/administracion/usuarios/${usuarioId}/banear/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ motivo, dias }),
+        body: JSON.stringify({ motivo, dias, resena_id: resenaId || null }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {

@@ -49,7 +49,8 @@
         evento.stopPropagation();
         Admin.abrirBaneo(
           botonBanear.dataset.usuarioId,
-          botonBanear.dataset.username || "usuario"
+          botonBanear.dataset.username || "usuario",
+          botonBanear.dataset.banearResena
         );
       }
     });

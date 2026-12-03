@@ -22,8 +22,10 @@
   let lugaresLocales = [];
   let lugaresVistos = [];
   let vistosCargados = false;
+  let lugaresAdmin = [];
+  let adminListaCargada = false;
 
-  const CLAVE_VISTOS = "rincones:lugaresVistos:v1";
+  const CLAVE_VISTOS_LEGADO = "rincones:lugaresVistos:v1";
   const idsPorPlaceId = new Map();
   const sugerenciasZonas = { region: {}, comuna: {} };
   const seleccionesZonas = { region: null, comuna: null };
@@ -127,6 +129,20 @@
       : localStorage.getItem("is_staff") === "true";
   }
 
+  function getUsername() {
+    return window.UsuariosApp
+      ? window.UsuariosApp.getUsername()
+      : localStorage.getItem("username");
+  }
+
+  function haySesion() {
+    return Boolean(getAccessToken() && getUsername());
+  }
+
+  function claveVistos() {
+    return `rincones:lugaresVistos:v1:${getUsername()}`;
+  }
+
   function irAIngresar() {
     if (window.UsuariosApp && window.UsuariosApp.irAIngresar) {
       window.UsuariosApp.irAIngresar();
@@ -156,17 +172,28 @@
   function cargarLugaresVistos() {
     if (vistosCargados) return;
     vistosCargados = true;
+    lugaresVistos = [];
+    if (!haySesion()) return;
     try {
-      const crudo = localStorage.getItem(CLAVE_VISTOS);
+      const clave = claveVistos();
+      let crudo = localStorage.getItem(clave);
+      if (!crudo) {
+        const legado = localStorage.getItem(CLAVE_VISTOS_LEGADO);
+        if (legado) {
+          crudo = legado;
+          localStorage.setItem(clave, legado);
+          localStorage.removeItem(CLAVE_VISTOS_LEGADO);
+        }
+      }
       if (!crudo) return;
       const datos = JSON.parse(crudo);
       if (!Array.isArray(datos)) return;
       const unicos = new Map();
       for (const lugar of datos) {
         if (!lugar || typeof lugar !== "object" || !lugar.nombre) continue;
-        const clave = claveDeLugar(lugar);
-        if (unicos.has(clave)) continue;
-        unicos.set(clave, lugar);
+        const claveLugar = claveDeLugar(lugar);
+        if (unicos.has(claveLugar)) continue;
+        unicos.set(claveLugar, lugar);
       }
       lugaresVistos = [...unicos.values()];
     } catch {
@@ -175,14 +202,42 @@
   }
 
   function guardarLugaresVistos() {
+    if (!haySesion()) return;
     try {
-      localStorage.setItem(CLAVE_VISTOS, JSON.stringify(lugaresVistos));
+      localStorage.setItem(claveVistos(), JSON.stringify(lugaresVistos));
     } catch {
       return;
     }
   }
 
+  async function cargarLugaresAdmin() {
+    if (!getIsStaff()) {
+      lugaresAdmin = [];
+      adminListaCargada = true;
+      return;
+    }
+    const headers = {};
+    if (getAccessToken()) headers.Authorization = `Bearer ${getAccessToken()}`;
+    try {
+      const res = await fetch(`${API_BASE}/lugares/`, { headers });
+      if (!res.ok) {
+        lugaresAdmin = [];
+        return;
+      }
+      const data = await res.json();
+      const lista = Array.isArray(data)
+        ? data
+        : (Array.isArray(data.results) ? data.results : []);
+      lugaresAdmin = lista.filter((lugar) => Number(lugar.cantidad_resenas) > 0);
+    } catch {
+      lugaresAdmin = [];
+    } finally {
+      adminListaCargada = true;
+    }
+  }
+
   function registrarLugarVisto(lugar) {
+    if (!haySesion()) return;
     if (!lugar || !lugar.nombre) return;
     cargarLugaresVistos();
     const clave = claveDeLugar(lugar);
@@ -228,9 +283,27 @@
   }
 
   function renderListaVistos() {
-    cargarLugaresVistos();
     const buscador = document.getElementById("searchInput");
     const filtro = normalizarZona(buscador ? buscador.value : "");
+    if (getIsStaff()) {
+      const conResenas = filtro
+        ? lugaresAdmin.filter((lugar) => normalizarZona(
+          `${lugar.nombre || ""} ${lugar.direccion || ""}`
+        ).includes(filtro))
+        : lugaresAdmin;
+      const mensajeVacio = !adminListaCargada
+        ? "Cargando lugares con reseñas..."
+        : (lugaresAdmin.length === 0
+          ? "No hay lugares con reseñas todavía."
+          : "Ningún lugar con reseñas coincide con la búsqueda.");
+      renderLugares(conResenas, mensajeVacio);
+      return;
+    }
+    cargarLugaresVistos();
+    if (!haySesion()) {
+      renderLugares([], "Inicia sesión para guardar los lugares que veas.");
+      return;
+    }
     const vistos = filtro
       ? lugaresVistos.filter((lugar) => normalizarZona(
         `${lugar.nombre || ""} ${lugar.direccion || ""}`
@@ -1281,6 +1354,13 @@
       configurarNombresLargos();
     });
     window.addEventListener("usuarios:changed", () => {
+      vistosCargados = false;
+      lugaresVistos = [];
+      adminListaCargada = false;
+      lugaresAdmin = [];
+      cargarLugaresVistos();
+      renderListaVistos();
+      if (getIsStaff()) cargarLugaresAdmin().then(renderListaVistos);
       actualizarFormularioResena();
       if (lugarSeleccionado) renderDetalle(lugarSeleccionado);
       cargarLugares();
@@ -1293,6 +1373,7 @@
     actualizarFormularioResena();
     cargarLugaresVistos();
     renderListaVistos();
+    if (getIsStaff()) cargarLugaresAdmin().then(renderListaVistos);
     cargarLugares();
     buscarEnMapa();
     if (document.fonts && document.fonts.ready) {
@@ -1302,6 +1383,7 @@
 
   function recargarResenasActuales() {
     if (lugarSeleccionado && lugarSeleccionado.id) cargarResenas(lugarSeleccionado.id);
+    if (getIsStaff()) cargarLugaresAdmin().then(renderListaVistos);
   }
 
   window.LugaresApp = {

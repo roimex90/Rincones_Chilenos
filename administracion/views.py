@@ -113,6 +113,7 @@ class UsuarioAdminViewSet(viewsets.ModelViewSet):
             )
 
         motivo = (request.data.get("motivo") or "").strip()
+        resena_id = request.data.get("resena_id")
         try:
             dias = int(request.data.get("dias") or 0)
         except (TypeError, ValueError):
@@ -133,6 +134,11 @@ class UsuarioAdminViewSet(viewsets.ModelViewSet):
         perfil.motivo_baneo = motivo
         perfil.baneado_hasta = timezone.now() + timedelta(days=dias)
         perfil.save(update_fields=["motivo_baneo", "baneado_hasta"])
+        if resena_id:
+            try:
+                Resena.objects.filter(pk=int(resena_id), autor=usuario).delete()
+            except (TypeError, ValueError):
+                pass
         usuario.perfil = perfil
         serializer = self.get_serializer(usuario)
         return Response(serializer.data)
